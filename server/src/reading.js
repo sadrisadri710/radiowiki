@@ -49,8 +49,8 @@ export function registerReadingRoutes(app, db, requireUser) {
     if (!u) return;
     const url = normalizeUrl(req.body?.url);
     if (!url) return reply.code(400).send({ error: 'Geçerli bir link girin.' });
-    const site = siteForUrl(url);
-    if (!site) return reply.code(400).send({ error: 'Bu link uygulamadaki sitelerden birine ait değil.' });
+    // Links outside the site tabs (e.g. a YouTube video from the daily program) are kept under 'other'.
+    const site = siteForUrl(url) || { id: 'other' };
     const title = String(req.body?.title || '').trim().slice(0, 300) || url;
     const isRead = req.body?.isRead ? 1 : 0;
     db.prepare(`

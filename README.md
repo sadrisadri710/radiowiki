@@ -38,6 +38,16 @@ Masaüstü uygulaması: `desktop/config.json` içindeki `serverUrl` sunucuyu gö
 - Sağdaki okuma listesinde tik atılıp kaldırılabilir. Web sürümünde link elle eklenir.
 - Aynı sayfa #çapa ve utm_ parametrelerinden bağımsız olarak tek kayıt sayılır. Sekme adındaki rozet okunan/toplam sayısını gösterir.
 
+## Günlük çalışma programı
+
+- Her kullanıcıya her gün bir makale ve bir video seçilir. Seçim gün boyunca sabit kalır, gece yarısı (Türkiye saati, `APP_TIMEZONE`) değişir.
+- Aday havuzu üç kaynaktan oluşur:
+  1. EVToday ve Ultrasoundcases'in herkese açık site haritaları (yalnızca linkler okunur, robots.txt'ye uyulur). Haftada bir otomatik yenilenir.
+  2. Yöneticinin "Yönetim → Program havuzu" bölümünden elle eklediği linkler ve videolar (Radiopaedia, IMAIOS, Radiology Assistant, YouTube vb.).
+  3. Kullanıcının kendi "sonra okuyacağım" listesi.
+- Okunmuş ya da daha önce seçilmiş içerik tekrar seçilmez. Programdaki tik, okuma listesiyle aynı kaydı kullanır.
+- Radiopaedia site haritası robots.txt ile kapalı, IMAIOS'un koşulları içerik çekmeyi yasaklıyor. Bu yüzden bu sitelerden otomatik link toplanmıyor.
+
 ## Veri koruma
 
 - Videolar AES-256-GCM ile şifrelenir (`VIDEO_ENCRYPTION_KEY`).

@@ -45,7 +45,7 @@ function ReadingList({ site, items, onToggle, onRemove, onOpen, onAdd }) {
   );
 }
 
-export default function SiteTab({ site, onChanged }) {
+export default function SiteTab({ site, onChanged, navigateTo }) {
   const webviewRef = useRef(null);
   const [items, setItems] = useState([]);
   const [page, setPage] = useState({ url: site.url, title: site.name });
@@ -67,6 +67,13 @@ export default function SiteTab({ site, onChanged }) {
     events.forEach((ev) => wv.addEventListener(ev, update));
     return () => events.forEach((ev) => wv.removeEventListener(ev, update));
   }, []);
+
+  useEffect(() => {
+    if (!navigateTo || !webviewRef.current) return;
+    const wv = webviewRef.current;
+    // A freshly mounted webview must finish attaching before loadURL works.
+    try { wv.loadURL(navigateTo.url); } catch { wv.setAttribute('src', navigateTo.url); }
+  }, [navigateTo]);
 
   const current = items.find((i) => i.url === normalizeUrl(page.url)) || null;
 

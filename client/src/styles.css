@@ -52,3 +52,13 @@ tr.selected { background: #f0f5fd; }
 .reading-list .add-link input { margin-bottom: 6px; font-size: .85rem; }
 button.link { background: none; color: #8a94a3; padding: 0 4px; font-size: 1rem; }
 .badge { margin-left: 6px; background: #e3e8ef; color: #4a5565; border-radius: 10px; padding: 1px 6px; font-size: .72rem; font-weight: 500; }
+.program { max-width: 760px; margin: 24px auto; padding: 0 16px; }
+.pick { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; }
+.pick.big { background: #fff; border: 1px solid #dde3ea; border-radius: 8px; padding: 14px; margin-bottom: 10px; }
+.pick.big a { font-size: 1.1rem; font-weight: 600; }
+.pick a { color: #1f5fbf; text-decoration: none; }
+.pick a.done { color: #8a94a3; text-decoration: line-through; }
+.history-day { margin-bottom: 10px; }
+.pool-form { display: flex; gap: 6px; align-items: center; margin-bottom: 12px; }
+.pool-form input { margin: 0; }
+.pool-form select { padding: 7px; border-radius: 6px; border: 1px solid #c8d0da; }

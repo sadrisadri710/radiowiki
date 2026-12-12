@@ -9,16 +9,19 @@ import {
 } from './security.js';
 import { SITES } from './sites.js';
 import { registerReadingRoutes } from './reading.js';
+import { initProgramTables, registerProgramRoutes, refreshPool, poolNeedsRefresh } from './program.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CONSENT_KINDS = ['terms', 'kvkk', 'biometric'];
 
-export function buildApp(config, { logger = true } = {}) {
+export function buildApp(config, { logger = true, fetchImpl = fetch, autoRefreshPool = true } = {}) {
   const app = Fastify({ logger, trustProxy: true });
   const db = openDb(config.dataDir);
   const videoDir = path.join(config.dataDir, 'videos');
   const key = config.videoKey;
+  initProgramTables(db);
   app.decorate('db', db);
+  app.decorate('fetchImpl', fetchImpl);
 
   app.register(multipart, { limits: { fileSize: config.maxVideoBytes, files: 1, fields: 20 } });
 
@@ -155,6 +158,7 @@ export function buildApp(config, { logger = true } = {}) {
   });
 
   registerReadingRoutes(app, db, requireUser);
+  registerProgramRoutes(app, db, { requireUser, requireAdmin });
 
   // ---------- admin ----------
   app.get('/api/admin/users', async (req, reply) => {
@@ -232,9 +236,12 @@ export function buildApp(config, { logger = true } = {}) {
     return old.length;
   }
   app.decorate('purgeOldVideos', purgeOldVideos);
-  const timer = setInterval(purgeOldVideos, 60 * 60_000);
+  function maybeRefreshPool() {
+    if (autoRefreshPool && poolNeedsRefresh(db)) refreshPool(db, fetchImpl, app.log).catch((e) => app.log.warn(e));
+  }
+  const timer = setInterval(() => { purgeOldVideos(); maybeRefreshPool(); }, 60 * 60_000);
   timer.unref();
-  app.addHook('onReady', async () => { purgeOldVideos(); });
+  app.addHook('onReady', async () => { purgeOldVideos(); maybeRefreshPool(); });
   app.addHook('onClose', async () => { clearInterval(timer); db.close(); });
 
   // ---------- web client ----------

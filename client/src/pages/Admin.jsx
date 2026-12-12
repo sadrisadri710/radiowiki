@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
+import PoolAdmin from '../components/PoolAdmin.jsx';
 
 const STATUS = { pending: 'Onay bekliyor', active: 'Aktif', rejected: 'Reddedildi', disabled: 'Devre dışı' };
 const fmt = (s) => new Date(s.replace(' ', 'T') + (s.includes('T') ? '' : 'Z')).toLocaleString('tr-TR');
@@ -73,7 +74,7 @@ export default function Admin({ me }) {
   return (
     <div className="admin">
       <div className="row">
-        {[['users', 'Kullanıcılar'], ['audit', 'İşlem kaydı'], ['settings', 'Ayarlar']].map(([id, name]) => (
+        {[['users', 'Kullanıcılar'], ['pool', 'Program havuzu'], ['audit', 'İşlem kaydı'], ['settings', 'Ayarlar']].map(([id, name]) => (
           <button key={id} className={section === id ? 'tab active' : 'tab'} onClick={() => setSection(id)}>{name}</button>
         ))}
       </div>
@@ -105,6 +106,8 @@ export default function Admin({ me }) {
           {selected && (<><h3>{selected.name} – yüz videoları</h3><UserVideos user={selected} /></>)}
         </>
       )}
+
+      {section === 'pool' && <PoolAdmin />}
 
       {section === 'audit' && (
         <table>

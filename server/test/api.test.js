@@ -38,7 +38,7 @@ async function fullLogin(email, descriptor = face) {
   return multipart('/api/auth/face', { descriptor: JSON.stringify(descriptor) }, r1.json().faceToken);
 }
 
-before(async () => { app = buildApp(cfg, { logger: false }); await app.ready(); });
+before(async () => { app = buildApp(cfg, { logger: false, autoRefreshPool: false }); await app.ready(); });
 after(async () => { await app.close(); fs.rmSync(dataDir, { recursive: true, force: true }); });
 
 test('registration requires all three consents', async () => {
@@ -116,7 +116,8 @@ test('reading list: add, tick, dedupe, per-user isolation', async () => {
   assert.equal(b.json().item.id, a.json().item.id);
   assert.equal(b.json().item.isRead, true);
 
-  assert.equal((await add({ url: 'https://example.com/x' })).statusCode, 400);
+  assert.equal((await add({ url: 'https://example.com/x' })).json().item.siteId, 'other');
+  assert.equal((await add({ url: 'ftp://example.com/x' })).statusCode, 400);
   assert.equal((await add({ url: 'https://www.imaios.com/en/e-anatomy/brain' })).json().item.siteId, 'imaios');
 
   const untick = await app.inject({ method: 'PATCH', url: `/api/reading/${a.json().item.id}`, headers: auth, payload: { isRead: false } });

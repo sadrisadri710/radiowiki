@@ -2,17 +2,28 @@ import { useEffect, useState } from 'react';
 import { api } from '../api.js';
 import Admin from './Admin.jsx';
 import SiteTab from '../components/SiteTab.jsx';
+import Program from './Program.jsx';
 
 export default function Home({ user, onLogout }) {
   const [sites, setSites] = useState([]);
   const [tab, setTab] = useState('program');
   const [visited, setVisited] = useState(new Set(['program']));
   const [stats, setStats] = useState({});
+  const [navigate, setNavigate] = useState(null);
   const loadStats = () => api('/api/reading/stats').then((r) => setStats(r.stats)).catch(() => {});
 
   useEffect(() => { api('/api/sites').then((r) => setSites(r.sites)).catch(() => {}); loadStats(); }, []);
 
   function open(id) { setTab(id); setVisited((v) => new Set(v).add(id)); }
+  // Opens a link from the daily program: in its site tab on desktop, otherwise in a browser tab.
+  function openLink(siteId, url) {
+    if (window.radiowiki?.desktop && sites.some((s) => s.id === siteId)) {
+      open(siteId);
+      setNavigate({ siteId, url, at: Date.now() });
+    } else {
+      window.open(url, '_blank', 'noopener');
+    }
+  }
 
   const tabs = [
     { id: 'program', name: 'Günlük çalışma programı' },
@@ -33,13 +44,13 @@ export default function Home({ user, onLogout }) {
         <span className="user">{user.name} · <a href="#" onClick={(e) => { e.preventDefault(); onLogout(); }}>Çıkış</a></span>
       </header>
       <main>
-        {tab === 'program' && <div className="placeholder"><h2>Günlük çalışma programı</h2><p className="muted">Bu sekme 3. adımda eklenecek.</p></div>}
+        {tab === 'program' && <Program sites={sites} onOpen={openLink} />}
         {tab === 'report' && <div className="placeholder"><h2>Rapor asistanı</h2><p className="muted">Bu sekme 4. adımda eklenecek.</p></div>}
         {tab === 'admin' && <Admin me={user} />}
         {/* Site tabs stay mounted once opened so pages and logins are kept while switching tabs. */}
         {sites.filter((s) => visited.has(s.id)).map((s) => (
           <div key={s.id} className="site-wrap" style={{ display: tab === s.id ? 'flex' : 'none' }}>
-            <SiteTab site={s} onChanged={loadStats} />
+            <SiteTab site={s} onChanged={loadStats} navigateTo={navigate?.siteId === s.id ? navigate : null} />
           </div>
         ))}
       </main>
