@@ -9,12 +9,13 @@ import {
 } from './security.js';
 import { SITES } from './sites.js';
 import { registerReadingRoutes } from './reading.js';
+import { registerReportRoutes } from './report.js';
 import { initProgramTables, registerProgramRoutes, refreshPool, poolNeedsRefresh } from './program.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CONSENT_KINDS = ['terms', 'kvkk', 'biometric'];
 
-export function buildApp(config, { logger = true, fetchImpl = fetch, autoRefreshPool = true } = {}) {
+export function buildApp(config, { logger = true, fetchImpl = fetch, autoRefreshPool = true, anthropicClient = null } = {}) {
   const app = Fastify({ logger, trustProxy: true });
   const db = openDb(config.dataDir);
   const videoDir = path.join(config.dataDir, 'videos');
@@ -22,6 +23,7 @@ export function buildApp(config, { logger = true, fetchImpl = fetch, autoRefresh
   initProgramTables(db);
   app.decorate('db', db);
   app.decorate('fetchImpl', fetchImpl);
+  app.decorate('anthropicClient', anthropicClient);
 
   app.register(multipart, { limits: { fileSize: config.maxVideoBytes, files: 1, fields: 20 } });
 
@@ -159,6 +161,7 @@ export function buildApp(config, { logger = true, fetchImpl = fetch, autoRefresh
 
   registerReadingRoutes(app, db, requireUser);
   registerProgramRoutes(app, db, { requireUser, requireAdmin });
+  registerReportRoutes(app, db, { requireUser });
 
   // ---------- admin ----------
   app.get('/api/admin/users', async (req, reply) => {

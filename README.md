@@ -48,6 +48,14 @@ Masaüstü uygulaması: `desktop/config.json` içindeki `serverUrl` sunucuyu gö
 - Okunmuş ya da daha önce seçilmiş içerik tekrar seçilmez. Programdaki tik, okuma listesiyle aynı kaydı kullanır.
 - Radiopaedia site haritası robots.txt ile kapalı, IMAIOS'un koşulları içerik çekmeyi yasaklıyor. Bu yüzden bu sitelerden otomatik link toplanmıyor.
 
+## Rapor asistanı
+
+- Hazır normal rapor şablonları: `server/src/templates.js` (PA akciğer, toraks BT, abdomen BT, beyin MR, lomber MR, tüm abdomen US, tiroid US, mamografi). Her şablonun hazır bulgu cümleleri var.
+- Kullanıcı düzenlediği raporu kendi kişisel şablonu olarak kaydedebilir.
+- Yapay zekâ taslağı: bulgular + seçilen şablon Claude'a (`claude-opus-5-5`, `CLAUDE_MODEL` ile değişir) gönderilir, rapor akış halinde gelir. Sunucuda `ANTHROPIC_API_KEY` tanımlı değilse bu düğme kapalıdır.
+- Gönderilmeden önce metin T.C. kimlik no, telefon, "Hasta adı:" ve protokol no kalıpları için taranır, varsa istek reddedilir. Rapor metni sunucuda saklanmaz, işlem kaydına yalnızca "taslak istendi" yazılır.
+- Model reddederse sunucu tarafı yedek model (`fallbacks: "default"`) devreye girer.
+
 ## Veri koruma
 
 - Videolar AES-256-GCM ile şifrelenir (`VIDEO_ENCRYPTION_KEY`).

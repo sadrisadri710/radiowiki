@@ -62,3 +62,17 @@ button.link { background: none; color: #8a94a3; padding: 0 4px; font-size: 1rem;
 .pool-form { display: flex; gap: 6px; align-items: center; margin-bottom: 12px; }
 .pool-form input { margin: 0; }
 .pool-form select { padding: 7px; border-radius: 6px; border: 1px solid #c8d0da; }
+.report { display: grid; grid-template-columns: 260px 1fr 1fr; gap: 16px; padding: 16px; height: 100%; }
+.report aside.templates { background: #fff; border: 1px solid #dde3ea; border-radius: 8px; padding: 12px; overflow-y: auto; }
+.report aside.templates select { width: 100%; padding: 6px; margin-bottom: 8px; }
+.report aside.templates ul { list-style: none; padding: 0; margin: 0; }
+.report aside.templates li { padding: 6px; border-radius: 6px; position: relative; }
+.report aside.templates li.active { background: #e6eefb; }
+.report aside.templates li a { color: #1d2430; text-decoration: none; font-size: .9rem; }
+.report aside.templates li .link { position: absolute; right: 4px; top: 4px; }
+.report section { display: flex; flex-direction: column; min-height: 0; }
+.report textarea { width: 100%; padding: 10px; border: 1px solid #c8d0da; border-radius: 6px; font: inherit; font-size: .92rem; resize: vertical; margin-top: 4px; }
+.report .report-text { flex: 1; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .88rem; line-height: 1.5; resize: none; min-height: 300px; }
+.report .warning { background: #fff6e0; border: 1px solid #f1d48a; padding: 8px 10px; border-radius: 6px; font-size: .85rem; margin-top: 0; }
+.phrases { display: flex; flex-direction: column; gap: 4px; }
+button.phrase { background: #f0f4fa; color: #1d2430; text-align: left; font-size: .82rem; padding: 6px 8px; }

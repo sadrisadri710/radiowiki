@@ -3,6 +3,7 @@ import { api } from '../api.js';
 import Admin from './Admin.jsx';
 import SiteTab from '../components/SiteTab.jsx';
 import Program from './Program.jsx';
+import Report from './Report.jsx';
 
 export default function Home({ user, onLogout }) {
   const [sites, setSites] = useState([]);
@@ -45,7 +46,8 @@ export default function Home({ user, onLogout }) {
       </header>
       <main>
         {tab === 'program' && <Program sites={sites} onOpen={openLink} />}
-        {tab === 'report' && <div className="placeholder"><h2>Rapor asistanı</h2><p className="muted">Bu sekme 4. adımda eklenecek.</p></div>}
+        {/* Kept mounted so a half-written report survives tab switches. */}
+        <div style={{ display: tab === 'report' ? 'block' : 'none', height: '100%' }}><Report /></div>
         {tab === 'admin' && <Admin me={user} />}
         {/* Site tabs stay mounted once opened so pages and logins are kept while switching tabs. */}
         {sites.filter((s) => visited.has(s.id)).map((s) => (
