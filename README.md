@@ -66,9 +66,19 @@ Masaüstü uygulaması: `desktop/config.json` içindeki `serverUrl` sunucuyu gö
 - Sunucuda `ELEVENLABS_API_KEY` varsa ses sunucuya gönderilip ElevenLabs Scribe ile metne çevrilir (masaüstü uygulaması bunu gerektirir). Ses saklanmaz.
 - Anahtar yoksa web sürümü tarayıcının kendi konuşma tanımasını kullanır (Chrome/Edge).
 
+
+### Dikte önizleme ve "rapor oluştur"
+- Rapor asistanındaki **Dikte önizleme** kutusuna söylenenler önce burada yazılır. "**rapor oluştur**" denince (ya da düğmeye basınca) metin düzenlenip rapora aktarılır. **Geri al** ile önceki hâline dönülebilir.
+- Düzenleme her zaman ücretsiz bir kural katmanından geçer: bölünmüş terimler birleşir ("hipo ekoik" → "hipoekoik"), sayılar ve birimler rakama çevrilir ("on iki milimetre" → "12 mm", "ti rads dört" → "TI-RADS 4"), aynı organa ait cümleler tek paragrafta toplanır.
+- Daha akıllı düzeltme için ücretsiz **yerel yapay zekâ** (Ollama) kullanılabilir. Rapor metni bilgisayardan çıkmaz. Kurulum: https://ollama.com adresinden Ollama'yı kurun, `ollama pull gemma3:4b` çalıştırın (yaklaşık 3,3 GB disk, en az 8 GB RAM önerilir) ve `.env` dosyasına `OLLAMA_MODEL=gemma3:4b` yazın. Bu durumda yanlış duyulan kelimeler bağlama göre düzeltilir, ilişkili patolojiler aynı paragrafta toplanır ve seçili şablonla birleştirilir. Ollama çalışmazsa kural katmanı yine uygulanır.
+- `POLISH_PROVIDER=claude` ile Claude da kullanılabilir (ücretli, ANTHROPIC_API_KEY gerekir).
+
+## Temalar
+Üst çubuktaki menüden Gündüz, Gece, Lacivert ya da Sistem varsayılanı (işletim sisteminin açık/koyu ayarını izler) seçilebilir. Seçim cihaz başına saklanır.
+
 ## Kaynaklar (PDF)
 
-- Her kullanıcı başlık altı seçerek PDF yükleyebilir (en fazla 40 MB, paylaşım hakkı onayı zorunlu).
+- Her kullanıcı başlık altı seçerek PDF yükleyebilir (en fazla 1 GB, paylaşım hakkı onayı zorunlu).
 - Yöneticinin yüklediği PDF doğrudan yayınlanır, diğerleri "Yönetim → PDF onayı" bölümünde onay bekler. Yükleyen, bekleyen veya reddedilen belgesini görebilir ve geri çekebilir.
 - Onaylanan PDF'ler uygulama içinde açılır ve okundu olarak işaretlenebilir. Dosyalar `data/resources/` altında tutulur.
 

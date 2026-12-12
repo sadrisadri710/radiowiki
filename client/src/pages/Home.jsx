@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import ThemeSelect from '../components/ThemeSelect.jsx';
 import { api } from '../api.js';
 import Admin from './Admin.jsx';
 import SiteTab from '../components/SiteTab.jsx';
@@ -44,6 +45,7 @@ export default function Home({ user, onLogout }) {
             <button key={t.id} className={tab === t.id ? 'tab active' : 'tab'} onClick={() => open(t.id)}>{t.name}{t.badge && <span className="badge">{t.badge}</span>}</button>
           ))}
         </nav>
+        <ThemeSelect />
         <span className="user">{user.name} · <a href="#" onClick={(e) => { e.preventDefault(); onLogout(); }}>Çıkış</a></span>
       </header>
       <main>

@@ -21,6 +21,8 @@ const COMMANDS = [
 // Voice mode commands: "deşifre modu" starts writing, "bekleme modu" pauses it (the mic keeps listening).
 const MODE_RE = /[ \t]*(?<!\p{L})(de[şs]ifre\s+mod(?:u|una\s+ge[çc])|bekleme\s+mod(?:u|una\s+ge[çc])|beklemeye\s+al)(?!\p{L})[.,!?]*[ \t]*/giu;
 
+const REPORT_RE = /[ \t]*(?<!\p{L})rapor(?:u)?\s+oluştur(?!\p{L})[.,!?]*[ \t]*/iu;
+
 /** Splits a transcript on mode commands. Returns the text spoken while active and the mode at the end. */
 export function splitModes(text, active) {
   const out = [];
@@ -71,7 +73,7 @@ const MAX_SEGMENT_MS = 20000;
  * Uses the server's transcription service when configured (needed in the desktop app),
  * otherwise the browser's built-in speech recognition (Chrome/Edge).
  */
-export default function DictationButton({ onText, label = 'Dikte' }) {
+export default function DictationButton({ onText, onCommand, label = 'Dikte', big = true }) {
   const [mode, setMode] = useState(null); // 'server' | 'browser' | 'none'
   const [on, setOn] = useState(false);
   const [active, setActive] = useState(true);
@@ -84,6 +86,8 @@ export default function DictationButton({ onText, label = 'Dikte' }) {
   const queueRef = useRef(Promise.resolve());
   const onTextRef = useRef(onText);
   onTextRef.current = onText;
+  const onCommandRef = useRef(onCommand);
+  onCommandRef.current = onCommand;
 
   useEffect(() => {
     getServerConfig().then((c) => {
@@ -97,8 +101,13 @@ export default function DictationButton({ onText, label = 'Dikte' }) {
   function handleTranscript(raw) {
     const { text, active: next } = splitModes(raw, activeRef.current);
     if (next !== activeRef.current) { activeRef.current = next; setActive(next); }
-    const out = text && applyCommands(text);
-    if (out) onTextRef.current(out);
+    // "rapor oluştur" runs the report command; text said before it is written first.
+    const parts = text.split(REPORT_RE);
+    parts.forEach((part, i) => {
+      const out = part && applyCommands(part);
+      if (out) onTextRef.current(out);
+      if (i < parts.length - 1) onCommandRef.current?.('report');
+    });
   }
 
   async function startServer() {
@@ -205,8 +214,8 @@ export default function DictationButton({ onText, label = 'Dikte' }) {
     return <span className="muted small-text" title="Masaüstü uygulamasında dikte için sunucuya ELEVENLABS_API_KEY eklenmeli. Web sürümünde Chrome veya Edge kullanın.">Dikte kullanılamıyor</span>;
   }
   return (
-    <span className="dictation">
-      <button type="button" className={on ? 'small recording-btn' : 'small secondary'} onClick={toggle}
+    <span className={big ? 'dictation big' : 'dictation'}>
+      <button type="button" className={`${big ? '' : 'small '}${on ? 'recording-btn' : 'secondary'}`} onClick={toggle}
         title='Açıkken "bekleme modu" deyince yazmayı durdurur, "deşifre modu" deyince devam eder.'>
         {on ? '■ Mikrofonu kapat' : `🎤 ${label}`}
       </button>

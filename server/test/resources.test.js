@@ -84,3 +84,25 @@ test('imported template library is well formed', () => {
   assert.ok(TEMPLATES.length >= 50);
   assert.ok(PHRASES.every((p) => p.category && p.text));
 });
+
+test('large PDFs stream to disk; signed links and range requests work', async () => {
+  const big = Buffer.concat([PDF, crypto.randomBytes(300 * 1024)]); // bigger than the 1 KB video limit in this config
+  const up = await upload('admin', { title: 'Kitap', category: 'Abdomen', rights: 'true', size: String(big.length) }, big);
+  assert.equal(up.statusCode, 200, up.body);
+  const { id } = JSON.parse(up.body);
+  assert.equal((await app.inject({ url: `/api/resources/${id}/file` })).statusCode, 401);
+  const link = JSON.parse((await get('mehmet', `/api/resources/${id}/link`)).body);
+  assert.equal(link.size, big.length);
+  const whole = await app.inject({ url: link.url });
+  assert.equal(whole.statusCode, 200);
+  assert.equal(whole.rawPayload.length, big.length);
+  const part = await app.inject({ url: link.url, headers: { range: 'bytes=0-4' } });
+  assert.equal(part.statusCode, 206);
+  assert.equal(part.body, '%PDF-');
+  assert.equal(part.headers['content-range'], `bytes 0-4/${big.length}`);
+  const forged = await app.inject({ url: link.url.replace(/sig=[^&]+/, 'sig=abc') });
+  assert.equal(forged.statusCode, 401);
+  const notPdf = await upload('ayse', { title: 'x', category: 'Diğer', rights: 'true' }, Buffer.from('hello world'));
+  assert.equal(notPdf.statusCode, 400);
+  assert.deepEqual(fs.readdirSync(path.join(dataDir, 'resources')).filter((f) => f.endsWith('.part')), []);
+});

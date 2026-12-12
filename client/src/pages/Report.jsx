@@ -18,6 +18,13 @@ export default function Report() {
   const [phraseCat, setPhraseCat] = useState('');
   const [phraseSearch, setPhraseSearch] = useState('');
   const [busy, setBusy] = useState(false);
+  const [preview, setPreview] = useState('');
+  const [polishing, setPolishing] = useState(false);
+  const [provider, setProvider] = useState('rules');
+  const [undo, setUndo] = useState(null);
+  const previewRef = useRef('');
+  const reportValRef = useRef('');
+  reportValRef.current = report;
   const [msg, setMsg] = useState('');
   const abortRef = useRef(null);
   const findingsRef = useRef(null);
@@ -25,7 +32,42 @@ export default function Report() {
   const lastFocus = useRef('report');
 
   const load = () => api('/api/report/templates').then((r) => { setTemplates(r.templates); setPhrases(r.phrases); setAiEnabled(r.aiEnabled); });
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load(); api('/api/report/polish/config').then((r) => setProvider(r.provider)).catch(() => {}); }, []);
+
+  const updatePreview = (v) => { previewRef.current = v; setPreview(v); };
+  function addToPreview(text) {
+    const v = previewRef.current;
+    updatePreview(insertAt(v, v.length, v.length, text).value);
+  }
+
+  // "Rapor oluştur": cleans up the dictated preview and puts it into the report.
+  async function buildReport() {
+    const text = previewRef.current.trim();
+    if (!text) { setMsg('Önizlemede düzenlenecek metin yok.'); return; }
+    setPolishing(true); setMsg('');
+    const before = reportValRef.current;
+    const base = before.trim() ? before : selected?.body || '';
+    try {
+      const r = await api('/api/report/polish', { method: 'POST', body: { text, template: base, clinical } });
+      let next;
+      if (r.provider === 'rules') {
+        // The rule-based pass only tidies the dictation, so it is added to the end of the report.
+        next = before.trim() ? `${before.replace(/\s+$/, '')}\n\n${r.text}` : r.text;
+      } else next = r.text; // the AI pass returns the whole report, merged with the template
+      setUndo({ report: before, preview: previewRef.current });
+      setReport(next);
+      updatePreview('');
+      setMsg(r.note || 'Rapor oluşturuldu. Kontrol edip düzenleyin.');
+    } catch (err) { setMsg(err.message); }
+    setPolishing(false);
+  }
+
+  function undoBuild() {
+    if (!undo) return;
+    setReport(undo.report); updatePreview(undo.preview); setUndo(null); setMsg('Geri alındı.');
+  }
+
+  const providerName = { rules: 'kural tabanlı düzeltme (ücretsiz)', ollama: 'yerel yapay zekâ, Ollama (ücretsiz)', claude: 'Claude yapay zekâ (ücretli)' }[provider] || provider;
 
   const groups = useMemo(() => {
     const q = norm(search.trim());
@@ -155,8 +197,20 @@ export default function Report() {
         <label>Klinik bilgi (isteğe bağlı)
           <input value={clinical} onChange={(e) => setClinical(e.target.value)} placeholder="ör. Sağ alt kadran ağrısı, ateş" />
         </label>
+        <div className="dict-panel">
+          <div className="label-row"><strong>Dikte önizleme</strong><span className="muted small-text">Düzenleme: {providerName}</span></div>
+          <div className="dict-actions">
+            <DictationButton label="Dikteyi başlat" onText={addToPreview} onCommand={() => buildReport()} />
+            <button className="big-btn" disabled={polishing || !preview.trim()} onClick={buildReport}>{polishing ? 'Düzenleniyor…' : '📝 Rapor oluştur'}</button>
+            <button className="big-btn secondary" disabled={!preview} onClick={() => updatePreview('')}>Temizle</button>
+            {undo && <button className="big-btn secondary" onClick={undoBuild}>↶ Geri al</button>}
+          </div>
+          <textarea className="preview" rows={6} value={preview} onChange={(e) => updatePreview(e.target.value)}
+            placeholder='Söyledikleriniz önce burada görünür. "rapor oluştur" dediğinizde ya da düğmeye bastığınızda ses tanıma hataları düzeltilir, ilişkili bulgular aynı paragrafta toplanır ve metin rapora aktarılır. "bekleme modu" / "deşifre modu" ile duraklatıp sürdürebilirsiniz.' />
+        </div>
+
         <div className="label-row">
-          <span>Bulgularım</span>
+          <span>Bulgularım (yapay zekâ taslağı için)</span>
           <DictationButton onText={(t) => insert(t, 'findings')} />
         </div>
         <textarea ref={findingsRef} rows={6} value={findings} onFocus={() => { lastFocus.current = 'findings'; }} onChange={(e) => setFindings(e.target.value)}

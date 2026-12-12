@@ -10,12 +10,8 @@ export function PdfViewer({ id, onClose }) {
   const [url, setUrl] = useState(null);
   const [error, setError] = useState('');
   useEffect(() => {
-    let u;
-    fetch(`${BASE}/api/resources/${id}/file`, { headers: { Authorization: `Bearer ${getToken()}` } })
-      .then((r) => (r.ok ? r.blob() : Promise.reject(new Error('PDF açılamadı.'))))
-      .then((b) => { u = URL.createObjectURL(b); setUrl(u); })
-      .catch((e) => setError(e.message));
-    return () => u && URL.revokeObjectURL(u);
+    // A signed link lets the built-in PDF viewer stream big books page by page instead of loading them whole.
+    api(`/api/resources/${id}/link`).then((r) => setUrl(`${BASE}${r.url}`)).catch((e) => setError(e.message || 'PDF açılamadı.'));
   }, [id]);
   return (
     <div className="pdf-viewer">
@@ -28,23 +24,46 @@ export function PdfViewer({ id, onClose }) {
   );
 }
 
+const MAX_BYTES = 1024 * 1024 * 1024;
+
+// XMLHttpRequest instead of fetch so large uploads can show progress.
+function uploadWithProgress(fd, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${BASE}/api/resources`);
+    xhr.setRequestHeader('Authorization', `Bearer ${getToken()}`);
+    xhr.upload.onprogress = (e) => e.lengthComputable && onProgress(Math.round((e.loaded / e.total) * 100));
+    xhr.onload = () => {
+      let data = {};
+      try { data = JSON.parse(xhr.responseText); } catch { /* not JSON */ }
+      if (xhr.status >= 200 && xhr.status < 300) resolve(data);
+      else reject(new Error(data.error || `Yükleme başarısız (${xhr.status}).`));
+    };
+    xhr.onerror = () => reject(new Error('Bağlantı koptu, yükleme tamamlanamadı.'));
+    xhr.send(fd);
+  });
+}
+
 function UploadForm({ categories, onDone }) {
   const [form, setForm] = useState({ title: '', category: '', description: '' });
   const [file, setFile] = useState(null);
   const [rights, setRights] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState(0);
   const [msg, setMsg] = useState('');
 
   async function submit(e) {
     e.preventDefault(); setMsg('');
     if (!file) return setMsg('PDF dosyası seçin.');
     const fd = new FormData();
+    if (file.size > MAX_BYTES) return setMsg('PDF en fazla 1 GB olabilir.');
     Object.entries(form).forEach(([k, v]) => fd.append(k, v));
     fd.append('rights', rights ? 'true' : 'false');
+    fd.append('size', String(file.size));
     fd.append('file', file, file.name);
-    setBusy(true);
+    setBusy(true); setProgress(0);
     try {
-      const r = await api('/api/resources', { method: 'POST', form: fd });
+      const r = await uploadWithProgress(fd, setProgress);
       setMsg(r.status === 'approved' ? 'Yüklendi ve yayınlandı.' : 'Yüklendi. Yönetici onayından sonra herkes görebilecek.');
       setForm({ title: '', category: '', description: '' }); setFile(null); setRights(false); e.target.reset();
       onDone();
@@ -64,12 +83,13 @@ function UploadForm({ categories, onDone }) {
         </label>
       </div>
       <label>Kısa açıklama (isteğe bağlı)<input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label>
-      <label>PDF dosyası (en fazla 40 MB)<input type="file" accept="application/pdf,.pdf" onChange={(e) => setFile(e.target.files[0] || null)} required /></label>
+      <label>PDF dosyası (en fazla 1 GB)<input type="file" accept="application/pdf,.pdf" onChange={(e) => setFile(e.target.files[0] || null)} required /></label>
       <label className="checkbox">
         <input type="checkbox" checked={rights} onChange={(e) => setRights(e.target.checked)} />
         <span>Bu belgeyi paylaşma hakkım var. Hasta kimlik bilgisi içermiyor.</span>
       </label>
-      <button disabled={busy || !rights}>{busy ? 'Yükleniyor…' : 'Yükle'}</button>
+      <button disabled={busy || !rights}>{busy ? `Yükleniyor… %${progress}` : 'Yükle'}</button>
+      {busy && <progress className="upload-progress" max="100" value={progress} />}
       {msg && <p className="hint">{msg}</p>}
     </form>
   );

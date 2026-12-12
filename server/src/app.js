@@ -10,6 +10,8 @@ import {
 import { SITES } from './sites.js';
 import { registerReadingRoutes } from './reading.js';
 import { registerReportRoutes } from './report.js';
+import { registerPolishRoutes } from './polish.js';
+import Anthropic from '@anthropic-ai/sdk';
 import { registerResourceRoutes } from './resources.js';
 import { registerDictationRoutes } from './dictation.js';
 import { initProgramTables, registerProgramRoutes, refreshPool, poolNeedsRefresh } from './program.js';
@@ -164,6 +166,8 @@ export function buildApp(config, { logger = true, fetchImpl = fetch, autoRefresh
   registerReadingRoutes(app, db, requireUser);
   registerProgramRoutes(app, db, { requireUser, requireAdmin });
   registerReportRoutes(app, db, { requireUser });
+  let claude;
+  registerPolishRoutes(app, { requireUser, fetchImpl, getClaude: () => (claude ||= anthropicClient || new Anthropic()) });
   registerResourceRoutes(app, db, { requireUser, requireAdmin, dataDir: config.dataDir });
   registerDictationRoutes(app, db, { requireUser, fetchImpl });
 
