@@ -31,6 +31,13 @@ Masaüstü uygulaması: `desktop/config.json` içindeki `serverUrl` sunucuyu gö
 2. 4 saniyelik yüz videosu: kullanıcı başını sağa sola çevirir (basit canlılık kontrolü). Tarayıcı ortalama yüz vektörünü hesaplar, sunucu kayıttaki vektörle karşılaştırır.
 3. Her denemenin videosu (başarısız olanlar dahil) şifreli saklanır ve admin panelinde görünür.
 
+## Site sekmeleri ve okuma listesi
+
+- Siteler `server/src/sites.js` listesinden gelir. Yeni site eklemek için bu listeye bir satır eklemek yeterli.
+- Masaüstünde her sekmenin üstünde gezinme çubuğu var. "Okundu olarak işaretle" açık olan sayfanın adını ve linkini kullanıcının listesine işaretli olarak kaydeder, "Sonra okuyacağım" işaretsiz ekler.
+- Sağdaki okuma listesinde tik atılıp kaldırılabilir. Web sürümünde link elle eklenir.
+- Aynı sayfa #çapa ve utm_ parametrelerinden bağımsız olarak tek kayıt sayılır. Sekme adındaki rozet okunan/toplam sayısını gösterir.
+
 ## Veri koruma
 
 - Videolar AES-256-GCM ile şifrelenir (`VIDEO_ENCRYPTION_KEY`).

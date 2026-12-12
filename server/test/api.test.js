@@ -99,3 +99,37 @@ test('retention purges old videos', async () => {
   assert.equal(app.purgeOldVideos(), 1);
   assert.equal(app.db.prepare('SELECT COUNT(*) AS n FROM face_videos').get().n, before - 1);
 });
+
+test('reading list: add, tick, dedupe, per-user isolation', async () => {
+  const login = await fullLogin('user@x.com');
+  const auth = { authorization: `Bearer ${login.json().token}` };
+  const add = (payload) => app.inject({ method: 'POST', url: '/api/reading', headers: auth, payload });
+
+  const a = await add({ url: 'https://radiopaedia.org/articles/appendicitis?utm_source=x#top', title: 'Appendicitis' });
+  assert.equal(a.statusCode, 200, a.body);
+  assert.equal(a.json().item.siteId, 'radiopaedia');
+  assert.equal(a.json().item.url, 'https://radiopaedia.org/articles/appendicitis');
+  assert.equal(a.json().item.isRead, false);
+
+  // same page again, now marked read: one row, ticked
+  const b = await add({ url: 'https://radiopaedia.org/articles/appendicitis', title: 'Appendicitis', isRead: true });
+  assert.equal(b.json().item.id, a.json().item.id);
+  assert.equal(b.json().item.isRead, true);
+
+  assert.equal((await add({ url: 'https://example.com/x' })).statusCode, 400);
+  assert.equal((await add({ url: 'https://www.imaios.com/en/e-anatomy/brain' })).json().item.siteId, 'imaios');
+
+  const untick = await app.inject({ method: 'PATCH', url: `/api/reading/${a.json().item.id}`, headers: auth, payload: { isRead: false } });
+  assert.equal(untick.json().item.isRead, false);
+
+  const list = (await app.inject({ url: '/api/reading?site=radiopaedia', headers: auth })).json().items;
+  assert.equal(list.length, 1);
+  const stats = (await app.inject({ url: '/api/reading/stats', headers: auth })).json().stats;
+  assert.deepEqual(stats.imaios, { read: 0, total: 1 });
+
+  // admin cannot touch the user's item
+  const admin = await fullLogin('admin@x.com');
+  const adminAuth = { authorization: `Bearer ${admin.json().token}` };
+  const other = await app.inject({ method: 'PATCH', url: `/api/reading/${a.json().item.id}`, headers: adminAuth, payload: { isRead: true } });
+  assert.equal(other.statusCode, 404);
+});

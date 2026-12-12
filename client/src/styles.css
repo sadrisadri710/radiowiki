@@ -35,3 +35,20 @@ table { width: 100%; border-collapse: collapse; background: #fff; font-size: .88
 th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e6eaef; }
 tr.selected { background: #f0f5fd; }
 .review-video { max-width: 480px; margin-top: 12px; border-radius: 8px; }
+.site-wrap { flex-direction: column; }
+.site-tab { display: flex; flex-direction: column; height: 100%; width: 100%; }
+.toolbar { display: flex; gap: 6px; align-items: center; padding: 6px 10px; background: #fff; border-bottom: 1px solid #dde3ea; }
+.toolbar .page-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .85rem; color: #4a5565; }
+.small-text { font-size: .8rem; }
+.site-body { flex: 1; display: flex; min-height: 0; }
+.site-body .placeholder { flex: 1; }
+.reading-list { width: 320px; border-left: 1px solid #dde3ea; background: #fff; padding: 12px; overflow-y: auto; display: flex; flex-direction: column; }
+.reading-list h3 { margin: 0 0 8px; font-size: 1rem; }
+.reading-list .filters { display: flex; gap: 4px; margin-bottom: 8px; }
+.reading-list ul { list-style: none; padding: 0; margin: 0; flex: 1; }
+.reading-list li { display: flex; gap: 6px; align-items: flex-start; padding: 5px 0; border-bottom: 1px solid #f0f2f5; font-size: .88rem; }
+.reading-list li a { flex: 1; color: #1d2430; text-decoration: none; word-break: break-word; }
+.reading-list li.done a { color: #8a94a3; text-decoration: line-through; }
+.reading-list .add-link input { margin-bottom: 6px; font-size: .85rem; }
+button.link { background: none; color: #8a94a3; padding: 0 4px; font-size: 1rem; }
+.badge { margin-left: 6px; background: #e3e8ef; color: #4a5565; border-radius: 10px; padding: 1px 6px; font-size: .72rem; font-weight: 500; }

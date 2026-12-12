@@ -16,3 +16,15 @@ export async function api(path, { method = 'GET', body, token = getToken(), form
   if (!res.ok) throw new Error(data?.error || `Hata (${res.status})`);
   return data;
 }
+
+// Mirrors server/src/reading.js normalizeUrl so the UI can match the open page to a saved item.
+export function normalizeUrl(raw) {
+  let u;
+  try { u = new URL(String(raw)); } catch { return raw; }
+  u.hash = '';
+  for (const k of [...u.searchParams.keys()]) if (/^(utm_|fbclid$|gclid$|mc_)/.test(k)) u.searchParams.delete(k);
+  u.hostname = u.hostname.toLowerCase();
+  let s = u.toString();
+  if (u.pathname !== '/' && s.endsWith('/') && !u.search) s = s.slice(0, -1);
+  return s;
+}

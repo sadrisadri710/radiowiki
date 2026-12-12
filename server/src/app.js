@@ -8,6 +8,7 @@ import {
   hashPassword, verifyPassword, newToken, writeEncrypted, readEncrypted, parseDescriptor, faceDistance,
 } from './security.js';
 import { SITES } from './sites.js';
+import { registerReadingRoutes } from './reading.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CONSENT_KINDS = ['terms', 'kvkk', 'biometric'];
@@ -152,6 +153,8 @@ export function buildApp(config, { logger = true } = {}) {
     if (!requireUser(req, reply)) return;
     return { sites: SITES };
   });
+
+  registerReadingRoutes(app, db, requireUser);
 
   // ---------- admin ----------
   app.get('/api/admin/users', async (req, reply) => {
