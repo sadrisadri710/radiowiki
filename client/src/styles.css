@@ -107,3 +107,6 @@ a.button.small { padding: 4px 10px; font-size: .8rem; }
 .report .inputs > * { flex-shrink: 0; }
 .resources > .row { flex-wrap: nowrap; align-items: center; }
 .resources > .row .row { flex-wrap: nowrap; align-items: center; }
+.dict-mode { margin-left: 6px; font-size: .74rem; padding: 2px 7px; border-radius: 10px; white-space: nowrap; }
+.dict-mode.active { background: #e3f4e8; color: #1d6b38; }
+.dict-mode.standby { background: #fdf1dc; color: #8a5a00; }

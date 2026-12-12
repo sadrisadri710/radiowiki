@@ -60,7 +60,9 @@ Masaüstü uygulaması: `desktop/config.json` içindeki `serverUrl` sunucuyu gö
 
 ## Dikte
 
-- Bulgular ve rapor kutusunun yanında mikrofon düğmesi var. Türkçe noktalama komutları: "nokta", "virgül", "iki nokta", "noktalı virgül", "yeni satır", "yeni paragraf", "parantez aç/kapat", "soru işareti".
+- Bulgular ve rapor kutusunun yanında mikrofon düğmesi var. Türkçe noktalama komutları: "nokta", "virgül", "iki nokta", "noktalı virgül", "yeni satır" / "satır başı", "yeni paragraf", "aç parantez" / "kapa parantez", "soru işareti".
+- Sesli mod komutları: mikrofon açıldığında **deşifre modu** başlar ve söylenenler yazılır. "**bekleme modu**" denince mikrofon dinlemeye devam eder ama hiçbir şey yazılmaz; "**deşifre modu**" denince yazmaya geri döner. Düğmenin yanında hangi modda olunduğu görünür.
+- Sunucu modunda (ElevenLabs) konuşma kısa duraklamalarla parçalara bölünüp gönderilir; sessiz parçalar gönderilmez. Bekleme modunda konuşulan parçalar yine çevrilir (ücretlendirilir) ama yazılmaz; uzun beklemelerde mikrofonu kapatmak daha ekonomiktir.
 - Sunucuda `ELEVENLABS_API_KEY` varsa ses sunucuya gönderilip ElevenLabs Scribe ile metne çevrilir (masaüstü uygulaması bunu gerektirir). Ses saklanmaz.
 - Anahtar yoksa web sürümü tarayıcının kendi konuşma tanımasını kullanır (Chrome/Edge).
 
