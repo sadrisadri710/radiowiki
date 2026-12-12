@@ -75,3 +75,30 @@ test('draft refuses text with patient identifiers', async () => {
   const res = await app.inject({ method: 'POST', url: '/api/report/draft', headers: auth, payload: { findings: 'Hasta adı: Ayşe, sağ böbrekte taş' } });
   assert.equal(res.statusCode, 400);
 });
+
+test('dictation forwards audio to the speech service and returns text', async () => {
+  const calls = [];
+  const fetchImpl = async (url, init) => { calls.push({ url, init }); return { ok: true, json: async () => ({ text: ' sağ böbrek normal ' }) }; };
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rw-dict-'));
+  const app2 = buildApp({ ...cfg, dataDir: dir }, { logger: false, autoRefreshPool: false, fetchImpl });
+  await app2.ready();
+  app2.db.prepare("INSERT INTO users (id, email, name, password_hash, status) VALUES (1, 'u@x.com', 'U', 'x', 'active')").run();
+  app2.db.prepare("INSERT INTO sessions (token, user_id, stage, expires_at) VALUES ('t', 1, 'full', '2999-01-01')").run();
+  process.env.ELEVENLABS_API_KEY = 'test-key';
+  try {
+    const fd = new FormData();
+    fd.append('audio', new Blob([Buffer.alloc(4000)], { type: 'audio/webm' }), 'a.webm');
+    const res = new Response(fd);
+    const r = await app2.inject({ method: 'POST', url: '/api/dictation/transcribe', payload: Buffer.from(await res.arrayBuffer()),
+      headers: { 'content-type': res.headers.get('content-type'), authorization: 'Bearer t' } });
+    assert.equal(r.statusCode, 200, r.body);
+    assert.equal(r.json().text, 'sağ böbrek normal');
+    assert.equal(calls[0].url, 'https://api.elevenlabs.io/v1/speech-to-text');
+    assert.equal(calls[0].init.headers['xi-api-key'], 'test-key');
+    assert.equal(calls[0].init.body.get('language_code'), 'tur');
+  } finally {
+    delete process.env.ELEVENLABS_API_KEY;
+    await app2.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

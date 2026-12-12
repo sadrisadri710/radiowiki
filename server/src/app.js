@@ -10,6 +10,8 @@ import {
 import { SITES } from './sites.js';
 import { registerReadingRoutes } from './reading.js';
 import { registerReportRoutes } from './report.js';
+import { registerResourceRoutes } from './resources.js';
+import { registerDictationRoutes } from './dictation.js';
 import { initProgramTables, registerProgramRoutes, refreshPool, poolNeedsRefresh } from './program.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -162,6 +164,8 @@ export function buildApp(config, { logger = true, fetchImpl = fetch, autoRefresh
   registerReadingRoutes(app, db, requireUser);
   registerProgramRoutes(app, db, { requireUser, requireAdmin });
   registerReportRoutes(app, db, { requireUser });
+  registerResourceRoutes(app, db, { requireUser, requireAdmin, dataDir: config.dataDir });
+  registerDictationRoutes(app, db, { requireUser, fetchImpl });
 
   // ---------- admin ----------
   app.get('/api/admin/users', async (req, reply) => {

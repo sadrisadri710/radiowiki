@@ -4,6 +4,7 @@ import Admin from './Admin.jsx';
 import SiteTab from '../components/SiteTab.jsx';
 import Program from './Program.jsx';
 import Report from './Report.jsx';
+import Resources from './Resources.jsx';
 
 export default function Home({ user, onLogout }) {
   const [sites, setSites] = useState([]);
@@ -29,6 +30,7 @@ export default function Home({ user, onLogout }) {
   const tabs = [
     { id: 'program', name: 'Günlük çalışma programı' },
     { id: 'report', name: 'Rapor asistanı' },
+    { id: 'resources', name: 'Kaynaklar' },
     ...sites.map((s) => ({ id: s.id, name: s.name, badge: stats[s.id] ? `${stats[s.id].read}/${stats[s.id].total}` : null })),
     ...(user.role === 'admin' ? [{ id: 'admin', name: 'Yönetim' }] : []),
   ];
@@ -48,6 +50,7 @@ export default function Home({ user, onLogout }) {
         {tab === 'program' && <Program sites={sites} onOpen={openLink} />}
         {/* Kept mounted so a half-written report survives tab switches. */}
         <div style={{ display: tab === 'report' ? 'block' : 'none', height: '100%' }}><Report /></div>
+        {tab === 'resources' && <Resources />}
         {tab === 'admin' && <Admin me={user} />}
         {/* Site tabs stay mounted once opened so pages and logins are kept while switching tabs. */}
         {sites.filter((s) => visited.has(s.id)).map((s) => (

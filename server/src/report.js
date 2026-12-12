@@ -1,5 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
-import { TEMPLATES } from './templates.js';
+import { TEMPLATES, PHRASES } from './templates.js';
 import { audit } from './db.js';
 
 const MAX_INPUT = 12000;
@@ -34,6 +34,12 @@ export function registerReportRoutes(app, db, { requireUser }) {
   const getClient = () => (client ||= app.anthropicClient || new Anthropic());
 
   db.exec(`
+    CREATE TABLE IF NOT EXISTS user_phrases (
+      id INTEGER PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      category TEXT NOT NULL,
+      text TEXT NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS user_templates (
       id INTEGER PRIMARY KEY,
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -49,8 +55,14 @@ export function registerReportRoutes(app, db, { requireUser }) {
     const u = requireUser(req, reply);
     if (!u) return;
     const mine = db.prepare('SELECT id, name, modality, region, body FROM user_templates WHERE user_id = ? ORDER BY modality, region, name').all(u.id)
-      .map((t) => ({ ...t, id: `u${t.id}`, own: true, phrases: [] }));
-    return { templates: [...TEMPLATES, ...mine], aiEnabled: aiEnabled() || !!app.anthropicClient };
+      .map((t) => ({ ...t, id: `u${t.id}`, own: true, phrases: [], category: 'Kişisel şablonlarım' }));
+    const myPhrases = db.prepare('SELECT id, category, text FROM user_phrases WHERE user_id = ? ORDER BY category, id').all(u.id)
+      .map((p) => ({ ...p, id: `p${p.id}`, own: true }));
+    return {
+      templates: [...mine, ...TEMPLATES],
+      phrases: [...myPhrases, ...PHRASES.map((p, i) => ({ ...p, id: `b${i}` }))],
+      aiEnabled: aiEnabled() || !!app.anthropicClient,
+    };
   });
 
   app.post('/api/report/templates', async (req, reply) => {
@@ -63,6 +75,25 @@ export function registerReportRoutes(app, db, { requireUser }) {
     if (ids.length) return reply.code(400).send({ error: `Şablonda ${ids.join(', ')} olabilir. Kimlik bilgisi içermeyen bir şablon kaydedin.` });
     const r = db.prepare('INSERT INTO user_templates (user_id, name, modality, region, body) VALUES (?, ?, ?, ?, ?)').run(u.id, name.trim(), modality.trim(), region.trim(), body);
     return { id: `u${r.lastInsertRowid}` };
+  });
+
+  app.post('/api/report/phrases', async (req, reply) => {
+    const u = requireUser(req, reply);
+    if (!u) return;
+    const text = String(req.body?.text || '').trim();
+    const category = String(req.body?.category || '').trim() || 'Kişisel cümlelerim';
+    if (!text || text.length > 2000) return reply.code(400).send({ error: 'Cümle boş ya da çok uzun.' });
+    const ids = findIdentifiers(text);
+    if (ids.length) return reply.code(400).send({ error: `Cümlede ${ids.join(', ')} olabilir.` });
+    const r = db.prepare('INSERT INTO user_phrases (user_id, category, text) VALUES (?, ?, ?)').run(u.id, category.slice(0, 100), text);
+    return { id: `p${r.lastInsertRowid}` };
+  });
+
+  app.delete('/api/report/phrases/:id', async (req, reply) => {
+    const u = requireUser(req, reply);
+    if (!u) return;
+    db.prepare('DELETE FROM user_phrases WHERE id = ? AND user_id = ?').run(Number(String(req.params.id).replace(/^p/, '')), u.id);
+    return { ok: true };
   });
 
   app.delete('/api/report/templates/:id', async (req, reply) => {

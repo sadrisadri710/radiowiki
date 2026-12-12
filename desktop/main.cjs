@@ -19,6 +19,7 @@ function createWindow() {
       nodeIntegration: false,
       sandbox: true,
       webviewTag: true,
+      plugins: true, // built-in PDF viewer for the Kaynaklar tab
     },
   });
   win.loadURL(serverUrl);

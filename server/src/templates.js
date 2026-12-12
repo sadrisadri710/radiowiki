@@ -1,6 +1,9 @@
 // Built-in normal report templates (Turkish). Each has sections and quick finding phrases.
 // Radiologists start from the normal template and change what differs.
-export const TEMPLATES = [
+import { ACIL_TEMPLATES, ACIL_PHRASES } from './library/acil-bt.js';
+import { USG_TEMPLATES, USG_PHRASES } from './library/usg.js';
+
+const GENERAL = [
   {
     id: 'akciger-grafisi', modality: 'Direkt grafi', region: 'Akciğer (PA)', name: 'PA akciğer grafisi – normal',
     body: `TEKNİK:
@@ -171,3 +174,12 @@ BI-RADS 1: Negatif.`,
     ],
   },
 ];
+
+export const TEMPLATES = [
+  ...ACIL_TEMPLATES,
+  ...USG_TEMPLATES,
+  ...GENERAL.map((t) => ({ ...t, category: 'Genel normal şablonlar' })),
+];
+
+// Phrase library shown in the report assistant, grouped by category.
+export const PHRASES = [...ACIL_PHRASES, ...USG_PHRASES];

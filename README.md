@@ -50,11 +50,25 @@ Masaüstü uygulaması: `desktop/config.json` içindeki `serverUrl` sunucuyu gö
 
 ## Rapor asistanı
 
-- Hazır normal rapor şablonları: `server/src/templates.js` (PA akciğer, toraks BT, abdomen BT, beyin MR, lomber MR, tüm abdomen US, tiroid US, mamografi). Her şablonun hazır bulgu cümleleri var.
+- Şablon kütüphanesi başlıklara ayrılmıştır: Acil ön kanaat (BT/MR) `server/src/library/acil-bt.js`, Abdomen US, Tiroid ve boyun US, Doppler US – damar, Diğer US `server/src/library/usg.js`, Genel normal şablonlar `server/src/templates.js`.
+- Cümle kütüphanesi başlıklara ayrılmıştır. Tıklanan cümle imlecin olduğu yere eklenir. Kullanıcı kendi cümlelerini kaydedebilir.
+- Şablonlarda doldurulacak yerler `[...]`, seçenekler `[sağ/sol]` biçimindedir.
 - Kullanıcı düzenlediği raporu kendi kişisel şablonu olarak kaydedebilir.
 - Yapay zekâ taslağı: bulgular + seçilen şablon Claude'a (`claude-opus-5-5`, `CLAUDE_MODEL` ile değişir) gönderilir, rapor akış halinde gelir. Sunucuda `ANTHROPIC_API_KEY` tanımlı değilse bu düğme kapalıdır.
 - Gönderilmeden önce metin T.C. kimlik no, telefon, "Hasta adı:" ve protokol no kalıpları için taranır, varsa istek reddedilir. Rapor metni sunucuda saklanmaz, işlem kaydına yalnızca "taslak istendi" yazılır.
 - Model reddederse sunucu tarafı yedek model (`fallbacks: "default"`) devreye girer.
+
+## Dikte
+
+- Bulgular ve rapor kutusunun yanında mikrofon düğmesi var. Türkçe noktalama komutları: "nokta", "virgül", "iki nokta", "noktalı virgül", "yeni satır", "yeni paragraf", "parantez aç/kapat", "soru işareti".
+- Sunucuda `ELEVENLABS_API_KEY` varsa ses sunucuya gönderilip ElevenLabs Scribe ile metne çevrilir (masaüstü uygulaması bunu gerektirir). Ses saklanmaz.
+- Anahtar yoksa web sürümü tarayıcının kendi konuşma tanımasını kullanır (Chrome/Edge).
+
+## Kaynaklar (PDF)
+
+- Her kullanıcı başlık altı seçerek PDF yükleyebilir (en fazla 40 MB, paylaşım hakkı onayı zorunlu).
+- Yöneticinin yüklediği PDF doğrudan yayınlanır, diğerleri "Yönetim → PDF onayı" bölümünde onay bekler. Yükleyen, bekleyen veya reddedilen belgesini görebilir ve geri çekebilir.
+- Onaylanan PDF'ler uygulama içinde açılır ve okundu olarak işaretlenebilir. Dosyalar `data/resources/` altında tutulur.
 
 ## Veri koruma
 
