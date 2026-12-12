@@ -1,0 +1,26 @@
+{
+  "name": "@radiowiki/desktop",
+  "private": true,
+  "version": "0.1.0",
+  "main": "main.cjs",
+  "scripts": {
+    "dev": "electron .",
+    "dist": "electron-builder --publish never",
+    "release": "electron-builder --publish always"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.0"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "org.radiowiki.desktop",
+    "productName": "Radiowiki",
+    "files": ["main.cjs", "preload.cjs", "config.json"],
+    "publish": [{ "provider": "github", "owner": "sadrisadri710", "repo": "radiowiki", "private": true }],
+    "win": { "target": "nsis" },
+    "mac": { "target": "dmg" }
+  }
+}
